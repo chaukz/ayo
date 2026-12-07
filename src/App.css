@@ -1,4 +1,75 @@
+
 .viewport {
-  width: 100%;
-  height: 100vh;
+    position: relative;
+    width: 100%;
+    height: 100vh;
 }
+
+.scene-controls {
+    position: absolute;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 10;
+
+    width: min(340px, calc(100% - 32px));
+    padding: 20px;
+
+    background: rgba(20, 24, 32, 0.85);
+    backdrop-filter: blur(20px);
+
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 16px;
+
+    color: white;
+    font-family: system-ui, sans-serif;
+}
+
+.controls-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+}
+
+.controls-header h3 {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.controls-header span {
+    font-size: 13px;
+    color: #a1a1aa;
+}
+
+.scene-controls input {
+    width: 100%;
+    accent-color: #3b82f6;
+    cursor: pointer;
+}
+
+.control-buttons {
+    display: flex;
+    gap: 10px;
+    margin-top: 16px;
+}
+
+.control-buttons button {
+    flex: 1;
+    padding: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    background: #272d38;
+    color: white;
+    cursor: pointer;
+}
+
+.control-buttons button:last-child {
+    background: #2563eb;
+}
+
+.control-buttons button:hover {
+    filter: brightness(1.2);
+}
+

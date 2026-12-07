@@ -1,45 +1,27 @@
 
+import { Suspense } from "react";
 import { Canvas } from "@react-three/fiber";
-import { OrbitControls } from "@react-three/drei";
-import Cube from "./Cube";
+import { OrbitControls, Bounds, Html } from "@react-three/drei";
+import Car from "./Car";
 
 export default function Scene() {
-    return (
-        <Canvas camera={{ position: [4, 3, 5], fov: 50 }}>
-            <color attach="background" args={["#141820"]} />
+        return (
+            <Canvas camera={{ position: [6, 4, 8], fov: 50 }}>
+                    <color attach="background" args={["#141820"]} />
 
-            <ambientLight intensity={0.5} />
-            <directionalLight position={[2, 5, 2]} intensity={1} />
+                    <ambientLight intensity={1.5} />
+                    <directionalLight position={[5, 8, 5]} intensity={3} />
+                    <directionalLight position={[-5, 3, -5]} intensity={1} />
 
-            <gridHelper args={[20, 20]} />
-            <axesHelper args={[3]} />
+                    <gridHelper args={[30, 30]} />
 
-            <Cube
-                position={[-2, 0.5, 0]}
-                color="blue"
-                animated
-                rotationSpeed={1}
-            />
+                    <Suspense fallback={<Html center>Loading car...</Html>}>
+                            <Bounds fit clip observe margin={1.5}>
+                                    <Car />
+                            </Bounds>
+                    </Suspense>
 
-            <Cube
-                position={[0, 0.5, 0]}
-                rotation={[0, Math.PI / 4, 0]}
-                color="red"
-            />
-
-            <Cube
-                position={[2, 0.75, 0]}
-                scale={[1.5, 1.5, 1.5]}
-                color="green"
-                animated
-                rotationSpeed={0.5}
-            />
-
-            <OrbitControls
-                enableDamping
-                minDistance={2}
-                maxDistance={15}
-            />
-        </Canvas>
-    );
+                    <OrbitControls makeDefault enableDamping />
+            </Canvas>
+        );
 }
