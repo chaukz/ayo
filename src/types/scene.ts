@@ -8,3 +8,11 @@ export interface ExplodablePart {
     explodedPosition: Vector3;
     center: Vector3;
 }
+export interface ComponentInfo {
+    id: string;
+    name: string;
+    description: string;
+    vertexCount: number;
+    triangleCount: number;
+    materialNames: string[];
+}

@@ -1,0 +1,57 @@
+
+import { Mesh } from "three";
+import type { Object3D } from "three";
+import type { ThreeEvent } from "@react-three/fiber";
+
+import { useComponentInteraction } from "../../hooks/useComponentInteraction";
+import { useSceneStore } from "../../store/useSceneStore";
+
+interface InteractiveModelProps {
+    model: Object3D;
+}
+
+export default function InteractiveModel({
+    model,
+}: InteractiveModelProps) {
+    useComponentInteraction(model);
+
+    const selectPart = useSceneStore((state) => state.selectPart);
+    const setHoveredPart = useSceneStore((state) => state.setHoveredPart);
+
+    function handlePointerOver(event: ThreeEvent<PointerEvent>) {
+        if (!(event.object instanceof Mesh)) return;
+
+        event.stopPropagation();
+
+        setHoveredPart(event.object.uuid);
+        document.body.style.cursor = "pointer";
+    }
+
+    function handlePointerOut(event: ThreeEvent<PointerEvent>) {
+        event.stopPropagation();
+
+        setHoveredPart(null);
+        document.body.style.cursor = "default";
+    }
+
+    function handleClick(event: ThreeEvent<MouseEvent>) {
+        if (!(event.object instanceof Mesh)) return;
+
+        event.stopPropagation();
+
+        selectPart(event.object.uuid);
+
+        console.log("Selected component:", event.object.name);
+        console.log("Component UUID:", event.object.uuid);
+    }
+
+    return (
+        <primitive
+            object={model}
+            onPointerOver={handlePointerOver}
+            onPointerOut={handlePointerOut}
+            onClick={handleClick}
+        />
+    );
+}
+

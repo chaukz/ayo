@@ -73,3 +73,129 @@
     filter: brightness(1.2);
 }
 
+
+.component-panel {
+    position: absolute;
+    top: 24px;
+    right: 24px;
+    z-index: 10;
+
+    width: min(300px, calc(100% - 48px));
+    padding: 20px;
+
+    background: rgba(20, 24, 32, 0.88);
+    backdrop-filter: blur(20px);
+
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 16px;
+
+    color: white;
+    font-family: system-ui, sans-serif;
+}
+
+.panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.panel-header span {
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    color: #94a3b8;
+}
+
+.panel-header button {
+    background: transparent;
+    border: none;
+    color: #94a3b8;
+    font-size: 24px;
+    cursor: pointer;
+}
+
+.component-panel h2 {
+    font-size: 21px;
+    margin: 16px 0 8px;
+}
+
+.component-panel p {
+    color: #a1a1aa;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.component-stats {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin: 24px 0;
+}
+
+.component-stats div {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+}
+
+.component-stats span {
+    color: #94a3b8;
+}
+
+.material-list h4 {
+    font-size: 12px;
+    color: #94a3b8;
+}
+
+.material-list span {
+    display: block;
+    padding: 8px;
+    margin-bottom: 6px;
+    background: #272d38;
+    border-radius: 6px;
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+
+.isolate-button {
+    width: 100%;
+    margin-top: 20px;
+    padding: 12px;
+
+    background: #2563eb;
+    color: white;
+
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.isolate-button:hover {
+    filter: brightness(1.2);
+}
+
+.focus-button,
+.reset-camera-button {
+    width: 100%;
+    padding: 11px;
+    margin-top: 12px;
+
+    background: #272d38;
+    color: white;
+
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 8px;
+
+    font-size: 13px;
+    cursor: pointer;
+
+    transition: background 0.2s ease;
+}
+
+.focus-button:hover,
+.reset-camera-button:hover {
+    background: #374151;
+}
+
+.focus-button + .isolate-button {
+    margin-top: 8px;
+}
