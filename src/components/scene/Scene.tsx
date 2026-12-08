@@ -14,8 +14,8 @@ export default function Scene() {
     return (
         <Canvas
             camera={{
-                position: [6, 4, 8],
-                fov: 50,
+                position: [6, 3, 8],
+                fov: 40,
             }}
             onPointerMissed={deselectPart}
         >
@@ -42,7 +42,7 @@ export default function Scene() {
                 <Bounds
                     fit
                     clip
-                    margin={1.5}
+                    margin={1.2}
                     maxDuration={0.8}
                 >
                     <Car />
@@ -52,6 +52,11 @@ export default function Scene() {
             <OrbitControls
                 makeDefault
                 enableDamping
+ 		dampingFactor={0.08}
+    		rotateSpeed={0.7}
+    		zoomSpeed={0.8}
+    		enablePan={true}
+   		maxPolarAngle={Math.PI / 2}
             />
         </Canvas>
     );

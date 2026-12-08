@@ -6,7 +6,7 @@ import { useExplosion } from "../../hooks/useExplosion";
 import InteractiveModel from "./InteractiveModel";
 import CameraController from "./CameraController";
 
-const MODEL_PATH = "/models/2002_toyota_mrs_custom.glb";
+const MODEL_PATH = "/models/2002_nissan_silvia_s15_spec_r_aero.glb";
 
 export default function Car() {
     const { scene } = useGLTF(MODEL_PATH);
@@ -19,7 +19,7 @@ export default function Car() {
     useExplosion(model, 1.5);
 
     return (
-        <Center top>
+        <Center top scale={25}>
             <InteractiveModel model={model} />
             <CameraController model={model} />
         </Center>
