@@ -5,6 +5,8 @@ import type { Object3D, Material } from "three";
 
 import { useSceneStore } from "../store/useSceneStore";
 import { componentMetadata } from "../data/componentMetadata";
+import { findComponent } from "../data/componentDefinitions";
+import { getComponentId } from "../utils/getComponentId";
 
 export function useComponentInteraction(model: Object3D) {
     const meshes = useRef<Mesh[]>([]);
@@ -38,43 +40,72 @@ export function useComponentInteraction(model: Object3D) {
         });
 
         // Register component information
-        useSceneStore.getState().setComponents(
-            meshes.current.map((mesh) => {
-                const geometry = mesh.geometry;
+        
+const registry = new Map<
+    string,
+    {
+        id: string;
+        name: string;
+        description: string;
+        vertexCount: number;
+        triangleCount: number;
+        materialNames: string[];
+    }
+>();
 
-                const vertexCount =
-                    geometry.attributes.position.count;
+meshes.current.forEach((mesh) => {
+    const id = getComponentId(mesh);
+    const definition = findComponent(mesh.name);
 
-                const triangleCount = geometry.index
-                    ? geometry.index.count / 3
-                    : vertexCount / 3;
+    const geometry = mesh.geometry;
+    const vertexCount = geometry.attributes.position.count;
 
-                const materials = Array.isArray(mesh.material)
-                    ? mesh.material
-                    : [mesh.material];
+    const triangleCount = geometry.index
+        ? geometry.index.count / 3
+        : vertexCount / 3;
 
-                return {
-                    id: mesh.uuid,
+    const materials = Array.isArray(mesh.material)
+        ? mesh.material
+        : [mesh.material];
 
-                    name:
-                        componentMetadata[mesh.name]?.name ||
-                        mesh.name ||
-                        "Unnamed component",
+    let component = registry.get(id);
 
-                    description:
-                        componentMetadata[mesh.name]?.description ||
-                        "Component of the loaded 3D model.",
+    if (!component) {
+        component = {
+            id,
+            name:
+                definition?.name ||
+                componentMetadata[mesh.name]?.name ||
+                mesh.name ||
+                "Unnamed component",
+            description:
+                definition?.description ||
+                componentMetadata[mesh.name]?.description ||
+                "Component of the loaded 3D model.",
+            vertexCount: 0,
+            triangleCount: 0,
+            materialNames: [],
+        };
 
-                    vertexCount,
-                    triangleCount,
+        registry.set(id, component);
+    }
 
-                    materialNames: materials.map(
-                        (material) =>
-                            material.name || "Unnamed material"
-                    ),
-                };
-            })
-        );
+    component.vertexCount += vertexCount;
+    component.triangleCount += triangleCount;
+
+    component.materialNames = Array.from(
+        new Set([
+            ...component.materialNames,
+            ...materials.map(
+                (material) => material.name || "Unnamed material"
+            ),
+        ])
+    );
+});
+
+useSceneStore.getState().setComponents(
+    Array.from(registry.values())
+);
 
         return () => {
             originalMaterials.forEach((material, mesh) => {
@@ -94,8 +125,10 @@ export function useComponentInteraction(model: Object3D) {
 
     useEffect(() => {
         meshes.current.forEach((mesh) => {
-            const isSelected = mesh.uuid === selectedPart;
-            const isHovered = mesh.uuid === hoveredPart;
+         const componentId = getComponentId(mesh);
+
+		const isSelected = componentId === selectedPart;
+		const isHovered = componentId === hoveredPart;
 
             mesh.visible = !isolated || isSelected;
 

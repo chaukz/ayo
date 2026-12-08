@@ -1,7 +1,7 @@
 
 import { Center, useGLTF } from "@react-three/drei";
-import { useMemo } from "react";
-
+import { useMemo, useEffect } from "react";
+import { groupComponents } from "../../utils/groupComponents";
 import { useExplosion } from "../../hooks/useExplosion";
 import InteractiveModel from "./InteractiveModel";
 import CameraController from "./CameraController";
@@ -16,9 +16,22 @@ export default function Car() {
         [scene]
     );
 
-    useExplosion(model, 1.5);
+	useEffect(() => {
+    	const assemblies = groupComponents(model);
 
-    return (
+    	console.table(
+        assemblies.map((assembly) => ({
+            id: assembly.id,
+            name: assembly.name,
+            meshCount: assembly.meshes.length,
+        }))
+    	);
+
+    	console.log("Total assemblies:", assemblies.length);
+	}, [model]);
+    	useExplosion(model, 1.5);
+
+    	return (
         <Center top scale={25}>
             <InteractiveModel model={model} />
             <CameraController model={model} />

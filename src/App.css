@@ -81,7 +81,12 @@
     z-index: 10;
 
     width: min(300px, calc(100% - 48px));
+    max-height: calc(100dvh - 48px);
     padding: 20px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+    box-sizing: border-box;
 
     background: rgba(20, 24, 32, 0.88);
     backdrop-filter: blur(20px);
@@ -91,6 +96,22 @@
 
     color: white;
     font-family: system-ui, sans-serif;
+    scrollbar-width: thin;
+    scrollbar-color: #475569 #1b202a;
+}
+
+.component-panel::-webkit-scrollbar {
+    width: 6px;
+}
+
+.component-panel::-webkit-scrollbar-track {
+    background: #1b202a;
+    border-radius: 3px;
+}
+
+.component-panel::-webkit-scrollbar-thumb {
+    background: #475569;
+    border-radius: 3px;
 }
 
 .panel-header {

@@ -5,7 +5,7 @@ import type { ThreeEvent } from "@react-three/fiber";
 
 import { useComponentInteraction } from "../../hooks/useComponentInteraction";
 import { useSceneStore } from "../../store/useSceneStore";
-
+import { getComponentId } from "../../utils/getComponentId";
 interface InteractiveModelProps {
     model: Object3D;
 }
@@ -23,7 +23,7 @@ export default function InteractiveModel({
 
         event.stopPropagation();
 
-        setHoveredPart(event.object.uuid);
+        setHoveredPart(getComponentId(event.object));
         document.body.style.cursor = "pointer";
     }
 
@@ -39,7 +39,7 @@ export default function InteractiveModel({
 
         event.stopPropagation();
 
-        selectPart(event.object.uuid);
+        selectPart(getComponentId(event.object));
 
         console.log("Selected component:", event.object.name);
         console.log("Component UUID:", event.object.uuid);
