@@ -1,15 +1,18 @@
 
 import { useEffect, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
-import { Box3, Mesh, Vector3, MathUtils } from "three";
+import { Box3, Vector3, MathUtils, Matrix4, Mesh } from "three";
 import type { Object3D } from "three";
 
 import { useSceneStore } from "../store/useSceneStore";
 import type { ExplodablePart } from "../types/scene";
 
+import { groupComponents } from "../utils/groupComponents";
+import { explosionConfig } from "../data/explosionConfig";
+
 export function useExplosion(
     model: Object3D,
-    strength = 1.5
+    strength = 1
 ) {
     const parts = useRef<ExplodablePart[]>([]);
     const progress = useRef(0);
@@ -17,65 +20,112 @@ export function useExplosion(
     useEffect(() => {
         model.updateWorldMatrix(true, true);
 
-        const modelBounds = new Box3().setFromObject(model);
-        const modelCenter = modelBounds.getCenter(new Vector3());
-        const modelSize = modelBounds.getSize(new Vector3());
+        const modelBounds = new Box3();
 
-        const distance = modelSize.length() * strength;
+        const inverseModelMatrix = new Matrix4()
+            .copy(model.matrixWorld)
+            .invert();
 
-        const meshes: Mesh[] = [];
-
+        // Calculate bounds in model-local coordinates.
         model.traverse((object) => {
-            if (object instanceof Mesh) {
-                meshes.push(object);
-            }
+            if (!(object instanceof Mesh)) return;
+
+            object.geometry.computeBoundingBox();
+
+            if (!object.geometry.boundingBox) return;
+
+            const localMatrix = new Matrix4()
+                .multiplyMatrices(
+                    inverseModelMatrix,
+                    object.matrixWorld
+                );
+
+            const meshBounds = object.geometry.boundingBox
+                .clone()
+                .applyMatrix4(localMatrix);
+
+            modelBounds.union(meshBounds);
         });
 
-        parts.current = meshes.map((mesh, index) => {
-            const center = new Box3()
-                .setFromObject(mesh)
-                .getCenter(new Vector3());
+        const modelSize = modelBounds.getSize(new Vector3());
 
-            const direction = center.clone().sub(modelCenter);
+        const baseDistance = modelSize.z * 0.25 * strength;
 
-            // Fallback for components at the model centre.
-            if (direction.lengthSq() < 0.000001) {
-                const angle = (index / meshes.length) * Math.PI * 2;
+        const assemblies = groupComponents(model);
 
-                direction.set(
-                    Math.cos(angle),
-                    0.5,
-                    Math.sin(angle)
+        parts.current = [];
+
+        assemblies.forEach((assembly) => {
+            const config = explosionConfig[assembly.id];
+
+            if (!config) {
+                console.warn(
+                    "Missing explosion config:",
+                    assembly.id
                 );
+                return;
             }
 
-            direction.normalize();
+            // Every mesh in this assembly shares this displacement.
+            const displacement = new Vector3(
+                ...config.direction
+            )
+                .normalize()
+                .multiplyScalar(
+                    baseDistance * config.distance
+                );
 
-            const originalPosition = mesh.position.clone();
+            const worldOrigin = model.localToWorld(
+                new Vector3()
+            );
 
-            const destination = mesh
-                .getWorldPosition(new Vector3())
-                .addScaledVector(direction, distance);
+            const worldDisplacement = model
+                .localToWorld(displacement.clone())
+                .sub(worldOrigin);
 
-            const explodedPosition = mesh.parent
-                ? mesh.parent.worldToLocal(destination)
-                : destination;
+            assembly.meshes.forEach((mesh) => {
+                const originalPosition = mesh.position.clone();
 
-            return {
-                id: mesh.uuid,
-                name: mesh.name,
-                mesh,
-                center,
-                originalPosition,
-                explodedPosition,
-            };
+                const destination = mesh
+                    .getWorldPosition(new Vector3())
+                    .add(worldDisplacement);
+
+                const explodedPosition = mesh.parent
+                    ? mesh.parent.worldToLocal(destination)
+                    : destination;
+
+                const center = new Box3()
+                    .setFromObject(mesh)
+                    .getCenter(new Vector3());
+
+                parts.current.push({
+                    id: mesh.uuid,
+                    name: assembly.name,
+                    mesh,
+                    center,
+                    originalPosition,
+                    explodedPosition,
+                });
+            });
         });
 
         progress.current = 0;
 
+        console.log(
+            "Explosion assemblies:",
+            assemblies.length
+        );
+
+        console.log(
+            "Explosion meshes:",
+            parts.current.length
+        );
+
         return () => {
             parts.current.forEach((part) => {
-                part.mesh.position.copy(part.originalPosition);
+                part.mesh.position.copy(
+                    part.originalPosition
+                );
             });
 
             parts.current = [];
@@ -83,7 +133,10 @@ export function useExplosion(
     }, [model, strength]);
 
     useFrame((_, delta) => {
-        const target = useSceneStore.getState().explosionAmount;
+        const target =
+            useSceneStore.getState().explosionAmount;
+
+        if (progress.current === target) return;
 
         progress.current = MathUtils.damp(
             progress.current,
@@ -92,8 +145,9 @@ export function useExplosion(
             delta
         );
 
-        // Snap to the destination when sufficiently close.
-        if (Math.abs(progress.current - target) < 0.0001) {
+        if (
+            Math.abs(progress.current - target) < 0.0001
+        ) {
             progress.current = target;
         }
 
@@ -108,3 +162,4 @@ export function useExplosion(
 
     return parts;
 }
+

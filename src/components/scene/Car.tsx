@@ -31,7 +31,7 @@ export default function Car() {
 
     	console.log("Total assemblies:", assemblies.length);
 	}, [model]);
-    	useExplosion(model, 1.5);
+    	useExplosion(model, 2);
 
     	return (
         <Center top scale={25}>
