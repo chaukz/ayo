@@ -5,8 +5,7 @@ import type { Object3D, Material } from "three";
 
 import { useSceneStore } from "../store/useSceneStore";
 import { componentMetadata } from "../data/componentMetadata";
-import { findComponent } from "../data/componentDefinitions";
-import { getComponentId } from "../utils/getComponentId";
+import { getComponentDefinition, getComponentId } from "../utils/getComponentId";
 
 export function useComponentInteraction(model: Object3D) {
     const meshes = useRef<Mesh[]>([]);
@@ -55,7 +54,7 @@ const registry = new Map<
 
 meshes.current.forEach((mesh) => {
     const id = getComponentId(mesh);
-    const definition = findComponent(mesh.name);
+    const definition = getComponentDefinition(mesh);
 
     const geometry = mesh.geometry;
     const vertexCount = geometry.attributes.position.count;

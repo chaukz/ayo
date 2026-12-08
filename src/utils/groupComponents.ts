@@ -2,7 +2,7 @@
 import { Mesh } from "three";
 import type { Object3D } from "three";
 
-import { findComponent } from "../data/componentDefinitions";
+import { getComponentDefinition, getComponentId } from "./getComponentId";
 
 export interface ComponentAssembly {
     id: string;
@@ -19,21 +19,22 @@ export function groupComponents(
     model.traverse((object) => {
         if (!(object instanceof Mesh)) return;
 
-        const definition = findComponent(object.name);
+        const definition = getComponentDefinition(object);
 
         if (!definition) return;
 
-        let assembly = assemblies.get(definition.id);
+        const id = getComponentId(object);
+        let assembly = assemblies.get(id);
 
         if (!assembly) {
             assembly = {
-                id: definition.id,
+                id,
                 name: definition.name,
                 description: definition.description,
                 meshes: [],
             };
 
-            assemblies.set(definition.id, assembly);
+            assemblies.set(id, assembly);
         }
 
         assembly.meshes.push(object);

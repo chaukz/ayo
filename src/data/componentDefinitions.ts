@@ -3,7 +3,7 @@ export interface ComponentDefinition {
     id: string;
     name: string;
     description: string;
-    prefixes: string[];
+    prefixes?: string[];
 }
 
 export const componentDefinitions: ComponentDefinition[] = [
@@ -171,13 +171,75 @@ export const componentDefinitions: ComponentDefinition[] = [
         description: "Right rear lamp assembly for tail and brake lights.",
         prefixes: ["NTailLightR6_"],
     },
+    {
+        id: "front-left-wheel",
+        name: "Front Left Wheel",
+        description: "Front left tyre, rim and rim fittings.",
+    },
+    {
+        id: "front-right-wheel",
+        name: "Front Right Wheel",
+        description: "Front right tyre, rim and rim fittings.",
+    },
+    {
+        id: "rear-left-wheel",
+        name: "Rear Left Wheel",
+        description: "Rear left tyre, rim and rim fittings.",
+    },
+    {
+        id: "rear-right-wheel",
+        name: "Rear Right Wheel",
+        description: "Rear right tyre, rim and rim fittings.",
+    },
+    {
+        id: "front-left-brake-disc",
+        name: "Front Left Brake Disc",
+        description: "Front left brake disc and rotor.",
+    },
+    {
+        id: "front-right-brake-disc",
+        name: "Front Right Brake Disc",
+        description: "Front right brake disc and rotor.",
+    },
+    {
+        id: "rear-left-brake-disc",
+        name: "Rear Left Brake Disc",
+        description: "Rear left brake disc and rotor.",
+    },
+    {
+        id: "rear-right-brake-disc",
+        name: "Rear Right Brake Disc",
+        description: "Rear right brake disc and rotor.",
+    },
+    {
+        id: "front-left-brake-caliper",
+        name: "Front Left Brake Caliper",
+        description: "Front left brake caliper and fittings.",
+    },
+    {
+        id: "front-right-brake-caliper",
+        name: "Front Right Brake Caliper",
+        description: "Front right brake caliper and fittings.",
+    },
+    {
+        id: "rear-left-brake-caliper",
+        name: "Rear Left Brake Caliper",
+        description: "Rear left brake caliper and fittings.",
+    },
+    {
+        id: "rear-right-brake-caliper",
+        name: "Rear Right Brake Caliper",
+        description: "Rear right brake caliper and fittings.",
+    },
 ];
 
 export function findComponent(meshName: string) {
+    const normalizedName = meshName.replace(/^N:/, "N");
+
     return componentDefinitions.find((component) =>
-        component.prefixes.some((prefix) =>
-            meshName.startsWith(prefix)
-        )
+        component.prefixes?.some((prefix) =>
+            normalizedName.startsWith(prefix)
+        ) ?? false
     );
 }
 
