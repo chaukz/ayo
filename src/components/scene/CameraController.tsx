@@ -1,18 +1,19 @@
 
 import { useEffect } from "react";
 import { useBounds } from "@react-three/drei";
-import { Mesh } from "three";
+import { Box3, Mesh } from "three";
 import type { Object3D } from "three";
 
 import { useSceneStore } from "../../store/useSceneStore";
+import { getComponentId } from "../../utils/getComponentId";
 
 interface CameraControllerProps {
     model: Object3D;
 }
 
 export default function CameraController({
-                                             model,
-                                         }: CameraControllerProps) {
+    model,
+}: CameraControllerProps) {
     const bounds = useBounds();
 
     const cameraRequestId = useSceneStore(
@@ -25,31 +26,29 @@ export default function CameraController({
         const { cameraAction, selectedPart } =
             useSceneStore.getState();
 
+        model.updateWorldMatrix(true, true);
+
         if (cameraAction === "focus" && selectedPart) {
-            const mesh = model.getObjectByProperty(
-                "uuid",
-                selectedPart
-            );
+            const assemblyBounds = new Box3();
 
-            if (mesh instanceof Mesh) {
-                mesh.updateWorldMatrix(true, true);
+            model.traverse((object) => {
+                if (!(object instanceof Mesh)) return;
 
-                bounds
-                    .refresh(mesh)
-                    .clip()
-                    .fit();
+                if (getComponentId(object) !== selectedPart) return;
+
+                assemblyBounds.expandByObject(object);
+            });
+
+            if (!assemblyBounds.isEmpty()) {
+                bounds.refresh(assemblyBounds).clip().fit();
             }
         }
 
         if (cameraAction === "reset") {
-            model.updateWorldMatrix(true, true);
-
-            bounds
-                .refresh(model)
-                .clip()
-                .fit();
+            bounds.refresh(model).clip().fit();
         }
     }, [cameraRequestId, bounds, model]);
 
     return null;
 }
+
