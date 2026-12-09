@@ -1,7 +1,11 @@
-
+import type { GestureInteraction } from "./gestureInteraction";
 import type {
     HandLandmarkerResult,
 } from "@mediapipe/tasks-vision";
+
+import type {
+    RecognizedHand,
+} from "./gestures";
 
 export type HandTrackingWorkerRequest =
     | {
@@ -23,6 +27,8 @@ export type HandTrackingWorkerResponse =
     | {
     type: "RESULT";
     result: HandLandmarkerResult;
+    gestures: RecognizedHand[];
+    interaction: GestureInteraction;
     inferenceTime: number;
     timestamp: number;
 }

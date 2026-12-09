@@ -2,10 +2,11 @@
 import { useWebcam } from "../../hooks/useWebcam";
 import { useHandTracking } from "../../hooks/useHandTracking";
 import { useHandOverlay } from "../../hooks/useHandOverlay";
-
 import "./WebcamPanel.css";
 import { useHandTrackingInfo } from "../../hooks/useHandTrackingInfo";
 import TrackingDiagnostics from "./TrackingDiagnostics";
+import InteractionDiagnostics from "./InteractionDiagnostics";
+import GestureDiagnostics from "./GestureDiagnostics";
 
 export default function WebcamPanel() {
     const {
@@ -19,6 +20,8 @@ export default function WebcamPanel() {
 
     const {
         resultRef,
+        gesturesRef,
+        interactionRef,
         inferenceTimeRef,
         isReady: trackingReady,
         error: trackingError,
@@ -35,6 +38,7 @@ export default function WebcamPanel() {
         inferenceTimeRef,
         isActive && trackingReady
     );
+
 
     return (
         <section className="webcam-panel">
@@ -93,6 +97,18 @@ export default function WebcamPanel() {
 
             {isActive && trackingReady && (
                 <TrackingDiagnostics {...diagnostics} />
+            )}
+
+            {isActive && trackingReady && (
+                <>
+                    <GestureDiagnostics
+                        gesturesRef={gesturesRef}
+                    />
+
+                    <InteractionDiagnostics
+                        interactionRef={interactionRef}
+                    />
+                </>
             )}
             <div className="webcam-controls">
                 <button

@@ -10,6 +10,8 @@ import type {
     HandTrackingWorkerRequest,
     HandTrackingWorkerResponse,
 } from "../types/handTracking";
+import type { RecognizedHand } from "../types/gestures";
+import type { GestureInteraction } from "../types/gestureInteraction";
 
 export function useHandTracking(
     videoRef: RefObject<HTMLVideoElement | null>,
@@ -19,6 +21,10 @@ export function useHandTracking(
 
     const resultRef =
         useRef<HandLandmarkerResult | null>(null);
+
+    const gesturesRef = useRef<RecognizedHand[]>([]);
+    const interactionRef =
+        useRef<GestureInteraction | null>(null);
 
     const inferenceTimeRef = useRef(0);
 
@@ -64,6 +70,8 @@ export function useHandTracking(
             busy = false;
 
             resultRef.current = null;
+            gesturesRef.current = [];
+            interactionRef.current = null;
 
             cancelAnimationFrame(animationFrame);
 
@@ -96,6 +104,10 @@ export function useHandTracking(
 
                 case "RESULT":
                     resultRef.current = message.result;
+
+                    gesturesRef.current = message.gestures;
+
+                    interactionRef.current = message.interaction;
 
                     inferenceTimeRef.current =
                         message.inferenceTime;
@@ -194,7 +206,9 @@ export function useHandTracking(
 
             workerRef.current = null;
             resultRef.current = null;
+            gesturesRef.current = [];
             inferenceTimeRef.current = 0;
+            interactionRef.current = null;
 
             setIsReady(false);
             setError(null);
@@ -203,6 +217,8 @@ export function useHandTracking(
 
     return {
         resultRef,
+        gesturesRef,
+        interactionRef,
         inferenceTimeRef,
         isReady: enabled && isReady && !error,
         error: enabled ? error : null,

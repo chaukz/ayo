@@ -1,19 +1,18 @@
-
 /// <reference lib="webworker" />
-
+import { recognizeHands } from "../utils/gestures/recognizeHands";
 import type {
     HandLandmarker,
 } from "@mediapipe/tasks-vision";
 
 import { createHandLandmarker } from "../utils/handTracking/createHandLandmarker";
-
+import { GestureStateMachine } from "../utils/gestures/GestureStateMachine";
 import type {
     HandTrackingWorkerRequest,
     HandTrackingWorkerResponse,
 } from "../types/handTracking";
 
 const worker = self as unknown as DedicatedWorkerGlobalScope;
-
+const gestureMachine = new GestureStateMachine();
 let landmarker: HandLandmarker | null = null;
 let initializing = false;
 let disposed = false;
@@ -60,6 +59,8 @@ async function initialize() {
     }
 }
 
+
+
 function detect(
     frame: ImageBitmap,
     timestamp: number
@@ -81,18 +82,30 @@ function detect(
         const inferenceTime =
             performance.now() - startTime;
 
+        const gestures = recognizeHands(result);
+
+        const interaction = gestureMachine.update(
+            gestures,
+            timestamp
+        );
+
         send({
             type: "RESULT",
             result,
+            gestures,
+            interaction,
             inferenceTime,
             timestamp,
         });
     } catch (error) {
+        gestureMachine.reset();
         reportError(error);
     } finally {
         frame.close();
     }
 }
+
+
 
 function dispose() {
     disposed = true;
