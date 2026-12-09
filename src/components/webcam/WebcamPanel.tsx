@@ -1,5 +1,8 @@
 
 import { useWebcam } from "../../hooks/useWebcam";
+import { useHandTracking } from "../../hooks/useHandTracking";
+import { useHandOverlay } from "../../hooks/useHandOverlay";
+
 import "./WebcamPanel.css";
 
 export default function WebcamPanel() {
@@ -11,6 +14,18 @@ export default function WebcamPanel() {
         startWebcam,
         stopWebcam,
     } = useWebcam();
+
+    const {
+        resultRef,
+        isReady: trackingReady,
+        error: trackingError,
+    } = useHandTracking(videoRef, isActive);
+
+    const canvasRef = useHandOverlay(
+        videoRef,
+        resultRef,
+        isActive && trackingReady
+    );
 
     return (
         <section className="webcam-panel">
@@ -35,7 +50,10 @@ export default function WebcamPanel() {
                     className="webcam-video"
                 />
 
-                <canvas className="webcam-overlay" />
+                <canvas
+                    ref={canvasRef}
+                    className="webcam-overlay"
+                />
 
                 {!isActive && (
                     <div className="webcam-placeholder">
@@ -54,6 +72,16 @@ export default function WebcamPanel() {
                 </p>
             )}
 
+            {isActive && (
+                <p className="tracking-status">
+                    {trackingError
+                        ? trackingError
+                        : trackingReady
+                            ? "Hand tracking active"
+                            : "Initializing hand tracking..."}
+                </p>
+            )}
+
             <div className="webcam-controls">
                 <button
                     onClick={
@@ -64,11 +92,10 @@ export default function WebcamPanel() {
                     {isLoading
                         ? "Connecting..."
                         : isActive
-                        ? "Stop Camera"
-                        : "Start Camera"}
+                            ? "Stop Camera"
+                            : "Start Camera"}
                 </button>
             </div>
         </section>
     );
 }
-
