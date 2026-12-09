@@ -1,0 +1,129 @@
+
+/// <reference lib="webworker" />
+
+import type {
+    HandLandmarker,
+} from "@mediapipe/tasks-vision";
+
+import { createHandLandmarker } from "../utils/handTracking/createHandLandmarker";
+
+import type {
+    HandTrackingWorkerRequest,
+    HandTrackingWorkerResponse,
+} from "../types/handTracking";
+
+const worker = self as unknown as DedicatedWorkerGlobalScope;
+
+let landmarker: HandLandmarker | null = null;
+let initializing = false;
+let disposed = false;
+
+function send(message: HandTrackingWorkerResponse) {
+    worker.postMessage(message);
+}
+
+function reportError(error: unknown) {
+    send({
+        type: "ERROR",
+        error:
+            error instanceof Error
+                ? error.message
+                : String(error),
+    });
+}
+
+async function initialize() {
+    if (initializing || disposed) return;
+
+    if (landmarker) {
+        send({ type: "READY" });
+        return;
+    }
+
+    initializing = true;
+
+    try {
+        const instance = await createHandLandmarker();
+
+        if (disposed) {
+            instance.close();
+            return;
+        }
+
+        landmarker = instance;
+
+        send({ type: "READY" });
+    } catch (error) {
+        reportError(error);
+    } finally {
+        initializing = false;
+    }
+}
+
+function detect(
+    frame: ImageBitmap,
+    timestamp: number
+) {
+    try {
+        if (!landmarker || disposed) {
+            throw new Error(
+                "Hand landmarker is not initialized."
+            );
+        }
+
+        const startTime = performance.now();
+
+        const result = landmarker.detectForVideo(
+            frame,
+            timestamp
+        );
+
+        const inferenceTime =
+            performance.now() - startTime;
+
+        send({
+            type: "RESULT",
+            result,
+            inferenceTime,
+            timestamp,
+        });
+    } catch (error) {
+        reportError(error);
+    } finally {
+        frame.close();
+    }
+}
+
+function dispose() {
+    disposed = true;
+
+    landmarker?.close();
+    landmarker = null;
+
+    send({ type: "DISPOSED" });
+
+    worker.close();
+}
+
+worker.onmessage = (
+    event: MessageEvent<HandTrackingWorkerRequest>
+) => {
+    const message = event.data;
+
+    switch (message.type) {
+        case "INIT":
+            void initialize();
+            break;
+
+        case "DETECT":
+            detect(
+                message.frame,
+                message.timestamp
+            );
+            break;
+
+        case "DISPOSE":
+            dispose();
+            break;
+    }
+};

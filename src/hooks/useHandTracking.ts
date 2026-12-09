@@ -3,114 +3,208 @@ import { useEffect, useRef, useState } from "react";
 import type { RefObject } from "react";
 
 import type {
-    HandLandmarker,
     HandLandmarkerResult,
 } from "@mediapipe/tasks-vision";
 
-import { createHandLandmarker } from "../utils/handTracking/createHandLandmarker";
+import type {
+    HandTrackingWorkerRequest,
+    HandTrackingWorkerResponse,
+} from "../types/handTracking";
 
 export function useHandTracking(
     videoRef: RefObject<HTMLVideoElement | null>,
     enabled: boolean
 ) {
-    const landmarkerRef = useRef<HandLandmarker | null>(null);
+    const workerRef = useRef<Worker | null>(null);
 
-    const resultRef = useRef<HandLandmarkerResult | null>(null);
+    const resultRef =
+        useRef<HandLandmarkerResult | null>(null);
+
+    const inferenceTimeRef = useRef(0);
 
     const [isReady, setIsReady] = useState(false);
-    const [error, setError] = useState<string | null>(null);
+    const [error, setError] = useState<string | null>(
+        null
+    );
 
     useEffect(() => {
         if (!enabled) return;
 
         let cancelled = false;
+        let ready = false;
+        let busy = false;
+
         let animationFrame = 0;
         let lastVideoTime = -1;
         let lastDetectionTime = 0;
 
-        // Limit detection to approximately 20 FPS.
         const detectionInterval = 100;
 
-        async function initialize() {
+        const worker = new Worker(
+            new URL(
+                "../workers/handTracking.worker.ts",
+                import.meta.url
+            ),
+            { type: "module" }
+        );
+
+        workerRef.current = worker;
+
+        function send(
+            message: HandTrackingWorkerRequest,
+            transfer: Transferable[] = []
+        ) {
+            worker.postMessage(message, transfer);
+        }
+
+        function fail(message: string) {
+            if (cancelled) return;
+
+            ready = false;
+            busy = false;
+
+            resultRef.current = null;
+
+            cancelAnimationFrame(animationFrame);
+
+            setError(message);
+            setIsReady(false);
+
+            worker.terminate();
+        }
+
+        worker.onmessage = (
+            event: MessageEvent<HandTrackingWorkerResponse>
+        ) => {
+            if (cancelled) return;
+
+            const message = event.data;
+
+            switch (message.type) {
+                case "READY":
+                    if (ready) break;
+
+                    ready = true;
+
+                    setError(null);
+                    setIsReady(true);
+
+                    animationFrame =
+                        requestAnimationFrame(detect);
+
+                    break;
+
+                case "RESULT":
+                    resultRef.current = message.result;
+
+                    inferenceTimeRef.current =
+                        message.inferenceTime;
+
+                    busy = false;
+                    break;
+
+                case "ERROR":
+                    fail(message.error);
+                    break;
+
+                case "DISPOSED":
+                    worker.terminate();
+                    break;
+            }
+        };
+
+        worker.onerror = (event) => {
+            fail(
+                event.message ||
+                "Hand tracking worker failed."
+            );
+        };
+
+        worker.onmessageerror = () => {
+            fail("Unable to read worker response.");
+        };
+
+        async function submitFrame(
+            video: HTMLVideoElement,
+            timestamp: number
+        ) {
+            let frame: ImageBitmap | null = null;
+
             try {
-                setError(null);
+                frame = await createImageBitmap(video);
 
-                const landmarker = await createHandLandmarker();
+                if (cancelled || !ready) return;
 
-                if (cancelled) {
-                    landmarker.close();
-                    return;
-                }
+                send(
+                    {
+                        type: "DETECT",
+                        frame,
+                        timestamp,
+                    },
+                    [frame]
+                );
 
-                landmarkerRef.current = landmarker;
-
-                setIsReady(true);
-
-                animationFrame = requestAnimationFrame(detect);
+                // Ownership now belongs to the worker.
+                frame = null;
             } catch (err) {
-                if (cancelled) return;
-
-                setError(
+                fail(
                     err instanceof Error
                         ? err.message
-                        : "Hand tracking initialization failed."
+                        : "Frame transfer failed."
                 );
+            } finally {
+                frame?.close();
             }
         }
 
         function detect(timestamp: number) {
-            if (cancelled) return;
+            if (cancelled || !ready) return;
 
             const video = videoRef.current;
-            const landmarker = landmarkerRef.current;
 
             if (
                 video &&
-                landmarker &&
                 video.readyState >= 2 &&
+                !busy &&
                 video.currentTime !== lastVideoTime &&
-                timestamp - lastDetectionTime >= detectionInterval
+                timestamp - lastDetectionTime >=
+                detectionInterval
             ) {
+                busy = true;
+
                 lastVideoTime = video.currentTime;
                 lastDetectionTime = timestamp;
 
-                try {
-                    resultRef.current = landmarker.detectForVideo(
-                        video,
-                        timestamp
-                    );
-                } catch (err) {
-                    setError(
-                        err instanceof Error
-                            ? err.message
-                            : "Hand detection failed."
-                    );
-                    resultRef.current = null;
-                    setIsReady(false);
-                    return;
-                }
+                void submitFrame(video, timestamp);
             }
 
-            animationFrame = requestAnimationFrame(detect);
+            animationFrame =
+                requestAnimationFrame(detect);
         }
 
-        void initialize();
+        send({ type: "INIT" });
 
         return () => {
             cancelled = true;
+            ready = false;
 
             cancelAnimationFrame(animationFrame);
 
-            landmarkerRef.current?.close();
-            landmarkerRef.current = null;
+            worker.terminate();
+
+            workerRef.current = null;
             resultRef.current = null;
+            inferenceTimeRef.current = 0;
+
+            setIsReady(false);
+            setError(null);
         };
     }, [videoRef, enabled]);
 
     return {
         resultRef,
+        inferenceTimeRef,
         isReady: enabled && isReady && !error,
         error: enabled ? error : null,
     };
 }
-

@@ -4,6 +4,8 @@ import { useHandTracking } from "../../hooks/useHandTracking";
 import { useHandOverlay } from "../../hooks/useHandOverlay";
 
 import "./WebcamPanel.css";
+import { useHandTrackingInfo } from "../../hooks/useHandTrackingInfo";
+import TrackingDiagnostics from "./TrackingDiagnostics";
 
 export default function WebcamPanel() {
     const {
@@ -17,6 +19,7 @@ export default function WebcamPanel() {
 
     const {
         resultRef,
+        inferenceTimeRef,
         isReady: trackingReady,
         error: trackingError,
     } = useHandTracking(videoRef, isActive);
@@ -24,6 +27,12 @@ export default function WebcamPanel() {
     const canvasRef = useHandOverlay(
         videoRef,
         resultRef,
+        isActive && trackingReady
+    );
+
+    const diagnostics = useHandTrackingInfo(
+        resultRef,
+        inferenceTimeRef,
         isActive && trackingReady
     );
 
@@ -82,6 +91,9 @@ export default function WebcamPanel() {
                 </p>
             )}
 
+            {isActive && trackingReady && (
+                <TrackingDiagnostics {...diagnostics} />
+            )}
             <div className="webcam-controls">
                 <button
                     onClick={
