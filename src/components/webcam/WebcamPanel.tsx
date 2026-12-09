@@ -7,6 +7,7 @@ import { useHandTrackingInfo } from "../../hooks/useHandTrackingInfo";
 import TrackingDiagnostics from "./TrackingDiagnostics";
 import InteractionDiagnostics from "./InteractionDiagnostics";
 import GestureDiagnostics from "./GestureDiagnostics";
+import { useVirtualPointer } from "../../hooks/useVirtualPointer";
 
 export default function WebcamPanel() {
     const {
@@ -36,6 +37,11 @@ export default function WebcamPanel() {
     const diagnostics = useHandTrackingInfo(
         resultRef,
         inferenceTimeRef,
+        isActive && trackingReady
+    );
+
+    useVirtualPointer(
+        interactionRef,
         isActive && trackingReady
     );
 

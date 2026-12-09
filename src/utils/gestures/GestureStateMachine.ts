@@ -24,6 +24,9 @@ const ACTIVATION_DELAY: Record<
     ZOOMING: 250,
 };
 
+const TRACKING_TIMEOUT = 500;
+const MIN_CONFIRMATION_SAMPLES = 2;
+
 export class GestureStateMachine {
     private state: GestureMachineState = {
         mode: "IDLE",
@@ -32,10 +35,27 @@ export class GestureStateMachine {
         activatedAt: 0,
     };
 
+    private candidateSamples = 0;
+
+    private lastTimestamp: number | null = null;
+
     update(
         hands: RecognizedHand[],
         timestamp: number
     ): GestureInteraction {
+        if (
+            this.lastTimestamp !== null &&
+            (
+                timestamp - this.lastTimestamp >
+                TRACKING_TIMEOUT ||
+                timestamp < this.lastTimestamp
+            )
+        ) {
+            this.reset();
+        }
+
+        this.lastTimestamp = timestamp;
+
         const requestedMode =
             resolveInteraction(hands);
 
@@ -60,6 +80,11 @@ export class GestureStateMachine {
                 timestamp;
 
             this.state.mode = "IDLE";
+            this.state.activatedAt = 0;
+
+            this.candidateSamples = 1;
+        } else {
+            this.candidateSamples++;
         }
 
         const elapsed =
@@ -68,12 +93,16 @@ export class GestureStateMachine {
         const requiredDelay =
             ACTIVATION_DELAY[requestedMode];
 
-        if (
+        const confirmed =
             elapsed >= requiredDelay &&
+            this.candidateSamples >=
+            MIN_CONFIRMATION_SAMPLES;
+
+        if (
+            confirmed &&
             this.state.mode !== requestedMode
         ) {
             this.state.mode = requestedMode;
-
             this.state.activatedAt = timestamp;
         }
 
@@ -95,6 +124,8 @@ export class GestureStateMachine {
             candidateSince: 0,
             activatedAt: 0,
         };
+
+        this.candidateSamples = 0;
+        this.lastTimestamp = null;
     }
 }
-

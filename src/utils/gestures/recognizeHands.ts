@@ -11,7 +11,8 @@ import type {
 import { recognizeGesture } from "./recognizeGesture";
 
 export function recognizeHands(
-    result: HandLandmarkerResult
+    result: HandLandmarkerResult,
+    previousHands: RecognizedHand[] = []
 ): RecognizedHand[] {
     const hands: RecognizedHand[] = [];
 
@@ -26,10 +27,18 @@ export function recognizeHands(
                 ? label
                 : "Unknown";
 
+        const previousHand =
+            handedness !== "Unknown"
+                ? previousHands.find(
+                    hand => hand.handedness === handedness
+                )
+                : undefined;
+
         const hand = recognizeGesture(
             landmarks,
             result.worldLandmarks[index] ?? [],
-            handedness
+            handedness,
+            previousHand?.isPinching ?? false
         );
 
         if (hand) {
@@ -39,4 +48,3 @@ export function recognizeHands(
 
     return hands;
 }
-

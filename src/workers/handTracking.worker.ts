@@ -10,9 +10,13 @@ import type {
     HandTrackingWorkerRequest,
     HandTrackingWorkerResponse,
 } from "../types/handTracking";
+import type { RecognizedHand } from "../types/gestures";
 
 const worker = self as unknown as DedicatedWorkerGlobalScope;
 const gestureMachine = new GestureStateMachine();
+let previousHands: RecognizedHand[] = [];
+let lastTrackingTimestamp: number | null = null;
+
 let landmarker: HandLandmarker | null = null;
 let initializing = false;
 let disposed = false;
@@ -82,7 +86,22 @@ function detect(
         const inferenceTime =
             performance.now() - startTime;
 
-        const gestures = recognizeHands(result);
+        if (
+            lastTrackingTimestamp !== null &&
+            timestamp - lastTrackingTimestamp > 500
+        ) {
+            previousHands = [];
+            gestureMachine.reset();
+        }
+
+        lastTrackingTimestamp = timestamp;
+
+        const gestures = recognizeHands(
+            result,
+            previousHands
+        );
+
+        previousHands = gestures;
 
         const interaction = gestureMachine.update(
             gestures,
@@ -100,6 +119,8 @@ function detect(
     } catch (error) {
         gestureMachine.reset();
         reportError(error);
+        previousHands = [];
+        lastTrackingTimestamp = null;
     } finally {
         frame.close();
     }

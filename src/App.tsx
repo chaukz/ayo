@@ -5,6 +5,7 @@ import ComponentPanel from "./components/ui/ComponentPanel";
 import WebcamPanel from "./components/webcam/WebcamPanel";
 
 import "./App.css";
+import VirtualPointer from "./components/gestures/VirtualPointer";
 
 export default function App() {
     return (
@@ -17,6 +18,7 @@ export default function App() {
                 <Scene />
                 <SceneControls />
                 <ComponentPanel />
+                <VirtualPointer />
             </div>
         </main>
     );

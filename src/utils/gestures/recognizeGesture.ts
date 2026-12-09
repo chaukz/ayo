@@ -11,7 +11,8 @@ import { LANDMARK } from "./landmarks";
 import { distance3D } from "./geometry";
 import { detectFingers } from "./detectFingers";
 
-const PINCH_THRESHOLD = 0.35;
+const PINCH_ENTER_THRESHOLD = 0.35;
+const PINCH_EXIT_THRESHOLD = 0.50;
 
 function classifyGesture(
     fingers: FingerState,
@@ -51,7 +52,8 @@ function classifyGesture(
 export function recognizeGesture(
     landmarks: Point3D[],
     worldLandmarks: Point3D[],
-    handedness: Handedness
+    handedness: Handedness,
+    wasPinching = false
 ): RecognizedHand | null {
     if (landmarks.length < 21) return null;
 
@@ -74,8 +76,9 @@ export function recognizeGesture(
         geometryLandmarks[LANDMARK.INDEX_TIP]
     ) / Math.max(palmSize, 0.000001);
 
-    const isPinching =
-        pinchDistance < PINCH_THRESHOLD;
+    const isPinching = wasPinching
+        ? pinchDistance < PINCH_EXIT_THRESHOLD
+        : pinchDistance < PINCH_ENTER_THRESHOLD;
 
     const gesture = classifyGesture(
         fingers,
