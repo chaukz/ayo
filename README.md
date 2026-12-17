@@ -52,7 +52,7 @@ AYO is currently an experimental visualization platform rather than a production
 - Tracking timeout handling.
 - Virtual pointer with frame-independent smoothing.
 - Pointer freezing during selection.
-- Gesture-based component raycasting under development.
+- Gesture-based component raycasting is in progress; current implementation is uncommitted and requires runtime validation.
 
 ## Gesture Controls
 
@@ -331,7 +331,7 @@ The required GLB model, MediaPipe task model and WASM assets must be available u
 - [x] M9.2 — Interaction state machine
 - [x] M9.2.5 — Gesture locking and pinch hysteresis
 - [x] M9.3 — Virtual pointer implementation
-- [ ] M9.4 — Gesture raycasting and component selection
+- [ ] M9.4 — Gesture raycasting and component selection (in progress; uncommitted)
 - [ ] M9.5 — Gesture-controlled camera orbit
 - [ ] M9.6 — Gesture-controlled camera panning
 - [ ] M9.7 — Gesture-controlled explosion and reassembly
@@ -348,7 +348,7 @@ The required GLB model, MediaPipe task model and WASM assets must be available u
 
 The project is currently progressing through M9: Gesture Interaction.
 
-The immediate objective is to complete gesture raycasting and component selection before implementing gesture-controlled camera movement.
+M9.4 gesture raycasting and component selection is in progress in the current working tree. Build succeeds, but lint reports two errors in GestureRaycaster and browser/webcam behavior has not been manually validated.
 
 Existing mouse interaction, component highlighting, isolation, camera focusing and exploded views must remain functional throughout development.
 
