@@ -6,6 +6,7 @@ import { OrbitControls, Bounds } from "@react-three/drei";
 import Car from "./Car";
 import { useSceneStore } from "../../store/useSceneStore";
 import { Stats } from "@react-three/drei";
+import GestureSceneController from "./GestureSceneController";
 
 export default function Scene() {
     const deselectPart = useSceneStore(
@@ -59,6 +60,7 @@ export default function Scene() {
     		enablePan={true}
    		maxPolarAngle={Math.PI / 2}
             />
+            <GestureSceneController />
             <Stats />
         </Canvas>
     );

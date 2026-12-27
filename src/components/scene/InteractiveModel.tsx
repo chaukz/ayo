@@ -16,7 +16,7 @@ export default function InteractiveModel({
     useComponentInteraction(model);
 
     const selectPart = useSceneStore((state) => state.selectPart);
-    const setHoveredPart = useSceneStore((state) => state.setHoveredPart);
+    const setHoveredPart = useSceneStore((state) => state.setMouseHoveredPart);
 
     function handlePointerOver(event: ThreeEvent<PointerEvent>) {
         if (!(event.object instanceof Mesh)) return;

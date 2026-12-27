@@ -12,6 +12,7 @@ import type {
 } from "../types/handTracking";
 import type { RecognizedHand } from "../types/gestures";
 import type { GestureInteraction } from "../types/gestureInteraction";
+import { useSceneStore } from "../store/useSceneStore";
 
 export function useHandTracking(
     videoRef: RefObject<HTMLVideoElement | null>,
@@ -72,6 +73,7 @@ export function useHandTracking(
             resultRef.current = null;
             gesturesRef.current = [];
             interactionRef.current = null;
+            useSceneStore.getState().setGestureInteraction(null);
 
             cancelAnimationFrame(animationFrame);
 
@@ -108,6 +110,7 @@ export function useHandTracking(
                     gesturesRef.current = message.gestures;
 
                     interactionRef.current = message.interaction;
+                    useSceneStore.getState().setGestureInteraction(message.interaction);
 
                     inferenceTimeRef.current =
                         message.inferenceTime;
@@ -209,6 +212,7 @@ export function useHandTracking(
             gesturesRef.current = [];
             inferenceTimeRef.current = 0;
             interactionRef.current = null;
+            useSceneStore.getState().setGestureInteraction(null);
 
             setIsReady(false);
             setError(null);

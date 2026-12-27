@@ -11,7 +11,7 @@ export function useComponentInteraction(model: Object3D) {
     const meshes = useRef<Mesh[]>([]);
 
     const selectedPart = useSceneStore((state) => state.selectedPart);
-    const hoveredPart = useSceneStore((state) => state.hoveredPart);
+    const hoveredPart = useSceneStore((state) => state.mouseHoveredPart ?? state.gestureHoveredPart);
     const isolated = useSceneStore((state) => state.isolated);
 
     useEffect(() => {
@@ -118,7 +118,8 @@ useSceneStore.getState().setComponents(
 
             useSceneStore.getState().setComponents([]);
             useSceneStore.getState().deselectPart();
-            useSceneStore.getState().setHoveredPart(null);
+            useSceneStore.getState().setMouseHoveredPart(null);
+            useSceneStore.getState().setGestureHoveredPart(null);
         };
     }, [model]);
 

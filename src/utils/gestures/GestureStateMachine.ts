@@ -1,131 +1,130 @@
+import type { RecognizedHand } from "../../types/gestures";
 
 import type {
-    RecognizedHand,
-} from "../../types/gestures";
-
-import type {
-    GestureMachineState,
-    GestureInteraction,
-    InteractionMode,
+  GestureInteraction,
+  GestureMachineState,
 } from "../../types/gestureInteraction";
 
 import { resolveInteraction } from "./resolveInteraction";
-
-const ACTIVATION_DELAY: Record<
-    InteractionMode,
-    number
-> = {
-    IDLE: 0,
-    POINTING: 100,
-    SELECTING: 100,
-    ORBITING: 200,
-    PANNING: 200,
-    EXPLODING: 250,
-    ZOOMING: 250,
-};
-
-const TRACKING_TIMEOUT = 500;
-const MIN_CONFIRMATION_SAMPLES = 2;
+import { GESTURE_CONFIG } from "./gestureConfig";
 
 export class GestureStateMachine {
-    private state: GestureMachineState = {
-        mode: "IDLE",
-        candidateMode: "IDLE",
-        candidateSince: 0,
-        activatedAt: 0,
-    };
+  private state: GestureMachineState = {
+    mode: "IDLE",
+    candidateMode: "IDLE",
+    candidateSince: 0,
+    activatedAt: 0,
+  };
 
-    private candidateSamples = 0;
+  private releaseSince: number | null = null;
+  private lastTimestamp: number | null = null;
 
-    private lastTimestamp: number | null = null;
+  update(
+    hands: RecognizedHand[],
+    timestamp: number
+  ): GestureInteraction {
+    // Reset after a tracking interruption.
+    if (
+      this.lastTimestamp !== null &&
+      timestamp - this.lastTimestamp >
+        GESTURE_CONFIG.trackingTimeout
+    ) {
+      this.reset();
+    }
 
-    update(
-        hands: RecognizedHand[],
-        timestamp: number
-    ): GestureInteraction {
-        if (
-            this.lastTimestamp !== null &&
-            (
-                timestamp - this.lastTimestamp >
-                TRACKING_TIMEOUT ||
-                timestamp < this.lastTimestamp
-            )
-        ) {
-            this.reset();
-        }
+    this.lastTimestamp = timestamp;
 
-        this.lastTimestamp = timestamp;
+    const requestedMode = resolveInteraction(hands);
 
-        const requestedMode =
-            resolveInteraction(hands);
-
-        if (requestedMode === "IDLE") {
-            this.reset();
-
-            return {
-                mode: "IDLE",
-                hands,
-                timestamp,
-            };
-        }
-
-        if (
-            requestedMode !==
-            this.state.candidateMode
-        ) {
-            this.state.candidateMode =
-                requestedMode;
-
-            this.state.candidateSince =
-                timestamp;
-
-            this.state.mode = "IDLE";
-            this.state.activatedAt = 0;
-
-            this.candidateSamples = 1;
-        } else {
-            this.candidateSamples++;
-        }
-
-        const elapsed =
-            timestamp - this.state.candidateSince;
-
-        const requiredDelay =
-            ACTIVATION_DELAY[requestedMode];
-
-        const confirmed =
-            elapsed >= requiredDelay &&
-            this.candidateSamples >=
-            MIN_CONFIRMATION_SAMPLES;
-
-        if (
-            confirmed &&
-            this.state.mode !== requestedMode
-        ) {
-            this.state.mode = requestedMode;
-            this.state.activatedAt = timestamp;
-        }
+    // Maintain the currently locked interaction.
+    if (this.state.mode !== "IDLE") {
+      if (requestedMode === this.state.mode) {
+        this.releaseSince = null;
 
         return {
-            mode: this.state.mode,
-            hands,
-            timestamp,
+          mode: this.state.mode,
+          hands,
+          timestamp,
         };
-    }
+      }
 
-    getState(): GestureMachineState {
-        return { ...this.state };
-    }
+      // Start the release timer.
+      if (this.releaseSince === null) {
+        this.releaseSince = timestamp;
+      }
 
-    reset(): void {
-        this.state = {
-            mode: "IDLE",
-            candidateMode: "IDLE",
-            candidateSince: 0,
-            activatedAt: 0,
+      const releaseElapsed =
+        timestamp - this.releaseSince;
+
+      // Suspend movement during recognition uncertainty.
+      if (
+        releaseElapsed < GESTURE_CONFIG.releaseDelay
+      ) {
+        return {
+          mode: "IDLE",
+          hands,
+          timestamp,
         };
+      }
 
-        this.candidateSamples = 0;
-        this.lastTimestamp = null;
+      // Release the locked interaction.
+      this.state.mode = "IDLE";
+      this.state.candidateMode = "IDLE";
+      this.state.candidateSince = timestamp;
+      this.state.activatedAt = 0;
+      this.releaseSince = null;
     }
+
+    // No valid gesture.
+    if (requestedMode === "IDLE") {
+      this.state.candidateMode = "IDLE";
+      this.state.candidateSince = timestamp;
+
+      return {
+        mode: "IDLE",
+        hands,
+        timestamp,
+      };
+    }
+
+    // Register a new candidate interaction.
+    if (requestedMode !== this.state.candidateMode) {
+      this.state.candidateMode = requestedMode;
+      this.state.candidateSince = timestamp;
+    }
+
+    const elapsed =
+      timestamp - this.state.candidateSince;
+
+    const activationDelay =
+      GESTURE_CONFIG.activationDelay[requestedMode];
+
+    // Activate only after confirmation.
+    if (elapsed >= activationDelay) {
+      this.state.mode = requestedMode;
+      this.state.activatedAt = timestamp;
+    }
+
+    return {
+      mode: this.state.mode,
+      hands,
+      timestamp,
+    };
+  }
+
+  getState(): GestureMachineState {
+    return { ...this.state };
+  }
+
+  reset(): void {
+    this.state = {
+      mode: "IDLE",
+      candidateMode: "IDLE",
+      candidateSince: 0,
+      activatedAt: 0,
+    };
+
+    this.releaseSince = null;
+    this.lastTimestamp = null;
+  }
 }

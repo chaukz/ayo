@@ -16,3 +16,4 @@ Historical rationale was not present in the inspected Git history, so rationale 
 | ADR-010 | Active | Pinch hysteresis | Reduce threshold chatter | Requires calibration |
 | ADR-011 | Active | Timestamp-based pointer smoothing | Frame-rate-independent behavior | Smoothing trades responsiveness for stability |
 | ADR-012 | Active | Keep mouse interaction | Existing accessible fallback/control path | Gesture integration must coexist with pointer events |
+| ADR-013 | Active | Track mouse and gesture hover separately; mouse hover takes priority | Prevent gesture raycasts from overwriting physical mouse feedback while retaining a single highlighted component | Gesture hover is shown only when the mouse is not hovering a component |

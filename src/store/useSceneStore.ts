@@ -1,6 +1,7 @@
 
 import { create } from "zustand";
 import type { ComponentInfo } from "../types/scene";
+import type { GestureInteraction } from "../types/gestureInteraction";
 
 interface SceneState {
     // Explosion state
@@ -11,13 +12,15 @@ interface SceneState {
 
     // Component interaction state
     selectedPart: string | null;
-    hoveredPart: string | null;
+    mouseHoveredPart: string | null;
+    gestureHoveredPart: string | null;
     isolated: boolean;
 
     // Component interaction actions
     selectPart: (id: string) => void;
     deselectPart: () => void;
-    setHoveredPart: (id: string | null) => void;
+    setMouseHoveredPart: (id: string | null) => void;
+    setGestureHoveredPart: (id: string | null) => void;
     toggleIsolation: () => void;
 
     // Component registry
@@ -27,6 +30,8 @@ interface SceneState {
     // Camera state
     cameraAction: "focus" | "reset" | null;
     cameraRequestId: number;
+    gestureInteraction: GestureInteraction | null;
+    setGestureInteraction: (interaction: GestureInteraction | null) => void;
 
 // Camera actions
     focusComponent: () => void;
@@ -48,7 +53,8 @@ export const useSceneStore = create<SceneState>((set) => ({
 
     // Component interaction
     selectedPart: null,
-    hoveredPart: null,
+    mouseHoveredPart: null,
+    gestureHoveredPart: null,
     isolated: false,
 
     selectPart: (id) =>
@@ -62,10 +68,11 @@ export const useSceneStore = create<SceneState>((set) => ({
             isolated: false,
         }),
 
-    setHoveredPart: (id) =>
-        set({
-            hoveredPart: id,
-        }),
+    setMouseHoveredPart: (id) =>
+        set({ mouseHoveredPart: id }),
+
+    setGestureHoveredPart: (id) =>
+        set({ gestureHoveredPart: id }),
 
     toggleIsolation: () =>
         set((state) => ({
@@ -83,6 +90,8 @@ export const useSceneStore = create<SceneState>((set) => ({
 // Camera state
     cameraAction: null,
     cameraRequestId: 0,
+    gestureInteraction: null,
+    setGestureInteraction: (gestureInteraction) => set({ gestureInteraction }),
 
     focusComponent: () =>
         set((state) => ({

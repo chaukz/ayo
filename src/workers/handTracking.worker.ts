@@ -11,6 +11,7 @@ import type {
     HandTrackingWorkerResponse,
 } from "../types/handTracking";
 import type { RecognizedHand } from "../types/gestures";
+import { GESTURE_CONFIG } from "../utils/gestures/gestureConfig";
 
 const worker = self as unknown as DedicatedWorkerGlobalScope;
 const gestureMachine = new GestureStateMachine();
@@ -88,7 +89,8 @@ function detect(
 
         if (
             lastTrackingTimestamp !== null &&
-            timestamp - lastTrackingTimestamp > 500
+            timestamp - lastTrackingTimestamp >
+                GESTURE_CONFIG.trackingTimeout
         ) {
             previousHands = [];
             gestureMachine.reset();
@@ -130,6 +132,10 @@ function detect(
 
 function dispose() {
     disposed = true;
+
+    gestureMachine.reset();
+    previousHands = [];
+    lastTrackingTimestamp = null;
 
     landmarker?.close();
     landmarker = null;

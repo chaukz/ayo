@@ -52,7 +52,7 @@ AYO is currently an experimental visualization platform rather than a production
 - Tracking timeout handling.
 - Virtual pointer with frame-independent smoothing.
 - Pointer freezing during selection.
-- Gesture-based component raycasting is in progress; current implementation is uncommitted and requires runtime validation.
+- Gesture-based component raycasting and component selection are implemented.
 
 ## Gesture Controls
 
@@ -65,7 +65,7 @@ AYO is currently an experimental visualization platform rather than a production
 | Two open palms | Explode or reassemble vehicle |
 | Two pinches | Zoom camera |
 
-Gesture recognition is implemented for all six gestures. Individual scene actions are being connected incrementally.
+Gesture recognition is implemented for all six gestures. Pointing, component selection, explosion and zoom are connected; orbit, pan and reassembly still need explicit manual validation.
 
 Traditional mouse controls remain supported.
 
@@ -331,11 +331,11 @@ The required GLB model, MediaPipe task model and WASM assets must be available u
 - [x] M9.2 — Interaction state machine
 - [x] M9.2.5 — Gesture locking and pinch hysteresis
 - [x] M9.3 — Virtual pointer implementation
-- [ ] M9.4 — Gesture raycasting and component selection (in progress; uncommitted)
+- [x] M9.4 — Gesture raycasting and component selection (manually verified)
 - [ ] M9.5 — Gesture-controlled camera orbit
 - [ ] M9.6 — Gesture-controlled camera panning
 - [ ] M9.7 — Gesture-controlled explosion and reassembly
-- [ ] M9.8 — Gesture-controlled camera zoom
+- [x] M9.8 — Gesture-controlled camera zoom (manually verified)
 - [ ] M9.9 — Gesture calibration and refinement
 
 ### Phase 4 — Optimization and Polish
@@ -346,9 +346,9 @@ The required GLB model, MediaPipe task model and WASM assets must be available u
 
 ## Current Development Status
 
-The project is currently progressing through M9: Gesture Interaction.
+The project is currently progressing through M9: Gesture Interaction, with orbit/pan and calibration still to validate.
 
-M9.4 gesture raycasting and component selection is in progress in the current working tree. Build succeeds, but lint reports two errors in GestureRaycaster and browser/webcam behavior has not been manually validated.
+Gesture pointing and component selection, zoom, explosion, mouse hover/selection coexistence, and mouse camera controls have been manually verified. The production build passes; lint has no errors and one warning in `src/hooks/useWebcam.ts`. Gesture orbit, pan and reverse reassembly still need explicit manual checks. Gesture calibration across varied conditions remains M9.9 work.
 
 Existing mouse interaction, component highlighting, isolation, camera focusing and exploded views must remain functional throughout development.
 

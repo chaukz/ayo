@@ -6,6 +6,7 @@ import { initializeComponentIds } from "../../utils/initializeComponentIds";
 import { useExplosion } from "../../hooks/useExplosion";
 import InteractiveModel from "./InteractiveModel";
 import CameraController from "./CameraController";
+import GestureRaycaster from "./GestureRaycaster";
 
 const MODEL_PATH = "/models/2002_nissan_silvia_s15_spec_r_aero.glb";
 
@@ -37,6 +38,7 @@ export default function Car() {
         <Center top scale={25}>
             <InteractiveModel model={model} />
             <CameraController model={model} />
+	    <GestureRaycaster model={model} />
         </Center>
     );
 }
