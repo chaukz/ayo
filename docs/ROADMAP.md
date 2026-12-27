@@ -17,8 +17,8 @@ Statuses reflect code inspection, not assumed runtime validation. Acceptance for
 | M9.2.5 | Locking and pinch hysteresis — implemented | State machine/config | Tune thresholds with camera |
 | M9.3 | Virtual pointer — implemented | Pointer store | Validate mapping/smoothing manually |
 | M9.4 | Gesture raycasting/selection — implemented and manually verified | Pointer + assembly interaction; `GestureRaycaster.tsx` | Build/lint passed; user verified pointing, component selection, and mouse hover/selection coexistence |
-| M9.5 | Gesture orbit — implemented; manual validation pending | M9.4 | Verify fist gesture orbits predictably while mouse remains usable |
-| M9.6 | Gesture pan — implemented; manual validation pending | M9.5 | Verify peace gesture pans predictably |
+| M9.5 | Gesture orbit — implemented and manually verified | M9.4 | User verified fist gesture orbit while preserving mouse controls |
+| M9.6 | Gesture pan — implemented and manually verified | M9.5 | User verified peace gesture pan |
 | M9.7 | Gesture explode/assemble — implemented; partial manual validation | M9.4 | Explosion was verified; explicitly verify reverse reassembly |
 | M9.8 | Gesture zoom — implemented and manually verified | M9.5 | User verified two-hand zoom without a visible jump, including after tracking interruption |
 | M9.9 | Calibration/refinement — pending | Gesture actions | Configurable thresholds tested across conditions |
@@ -26,4 +26,4 @@ Statuses reflect code inspection, not assumed runtime validation. Acceptance for
 | M11 | UI polish — planned | Core interactions | Usability and responsive interface review |
 | M12 | Optional mechanical animation — deferred | Stable core | Define focused animation scope before implementation |
 
-Current milestone: M9 gesture validation/refinement. Pointing/selection, zoom, explosion, and mouse coexistence were manually verified by the user. Orbit, pan and reverse reassembly still need explicit manual checks; M9.9 calibration remains pending.
+Current milestone: M9 gesture validation/refinement. Pointing/selection, orbit, pan, zoom, explosion, and mouse coexistence were manually verified by the user. Reverse reassembly still needs an explicit manual check; M9.9 calibration remains pending.
